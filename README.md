@@ -1,11 +1,11 @@
-# 🦺 SafeGuard Vision
+#  SafeGuard Vision
 
 **Yapay Zeka Destekli İş Güvenliği Tespit Sistemi**  
 *AI-Powered Workplace Safety Detection System*
 
 ---
 
-## 🎯 Proje Hakkında
+##  Proje Hakkında
 
 SafeGuard Vision, inşaat sahaları ve fabrikalarda çalışan işçilerin kişisel koruyucu ekipman (KKE) kullanımını yapay zeka ile gerçek zamanlı olarak denetleyen bir iş güvenliği sistemidir.
 
@@ -13,19 +13,19 @@ Sistem, güvenlik kameralarından gelen görüntüleri analiz ederek baretsiz ve
 
 ---
 
-## 🚀 Özellikler
+##  Özellikler
 
-- 📷 **Görüntü Analizi** — Tek fotoğraf yükle, anında analiz et
-- 🎥 **Video Analizi** — Video dosyası üzerinde frame frame tespit
-- 🔴 **Canlı İzleme Paneli** — ISG uzmanı için gerçek zamanlı dashboard
-- 📊 **İhlal Raporları** — Grafik ve CSV tabanlı ihlal takibi
-- 📸 **Otomatik Ekran Görüntüsü** — İhlal anında otomatik kayıt
-- 🌐 **Türkçe / İngilizce** dil desteği
-- 🔗 **IP Kamera Entegrasyonu** — RTSP protokolü ile güvenlik kameralarına bağlanabilir
+-  **Görüntü Analizi** — Tek fotoğraf yükle, anında analiz et
+-  **Video Analizi** — Video dosyası üzerinde frame frame tespit
+-  **Canlı İzleme Paneli** — ISG uzmanı için gerçek zamanlı dashboard
+-  **İhlal Raporları** — Grafik ve CSV tabanlı ihlal takibi
+-  **Otomatik Ekran Görüntüsü** — İhlal anında otomatik kayıt
+-  **Türkçe / İngilizce** dil desteği
+-  **IP Kamera Entegrasyonu** — RTSP protokolü ile güvenlik kameralarına bağlanabilir
 
 ---
 
-## 🛠️ Teknolojiler
+##  Teknolojiler
 
 | Teknoloji | Kullanım |
 |---|---|
@@ -39,7 +39,7 @@ Sistem, güvenlik kameralarından gelen görüntüleri analiz ederek baretsiz ve
 
 ---
 
-## ⚙️ Kurulum
+##  Kurulum
 
 ```bash
 # Repoyu klonla
@@ -57,7 +57,7 @@ pip install -r requirements.txt
 
 ---
 
-## 🖥️ Kullanım
+##  Kullanım
 
 ### Web Arayüzü (Streamlit)
 ```bash
@@ -78,7 +78,7 @@ python cli/main.py logs
 
 ---
 
-## 📁 Proje Yapısı
+##  Proje Yapısı
 ```
 safeguard-vision/
 ├── core/
@@ -93,14 +93,14 @@ safeguard-vision/
 └── requirements.txt
 ```
 
-## 🔍 Tespit Edilen İhlaller
+##  Tespit Edilen İhlaller
 
-- ⛑️ **Baret eksik** — Baretsiz kafa tespiti
-- 🦺 **Yelek eksik** — Güvenlik yeleği tespiti *(geliştirme aşamasında)*
+-  **Baret eksik** — Baretsiz kafa tespiti
+-  **Yelek eksik** — Güvenlik yeleği tespiti *(geliştirme aşamasında)*
 
 ---
 
-## 📡 Gerçek Kamera Entegrasyonu
+##  Gerçek Kamera Entegrasyonu
 
 Sistem mevcut IP güvenlik kameralarına RTSP protokolü ile entegre olabilir:
 
@@ -113,13 +113,13 @@ Herhangi bir donanım değişikliği gerektirmez.
 
 ---
 
-## 👨‍💻 Geliştirici
+##  Geliştirici
 
 **Enes** — Mersin Üniversitesi, Bilişim Sistemleri ve Teknolojileri
 
 ---
 
-## 📄 Lisans
+##  Lisans
 
 MIT License
 
@@ -128,13 +128,13 @@ MIT License
 
 
 
-# 🦺 SafeGuard Vision
+#  SafeGuard Vision
 
 **AI-Powered Workplace Safety Detection System**
 
 ---
 
-## 🎯 About
+##  About
 
 SafeGuard Vision is a real-time workplace safety monitoring system that uses artificial intelligence to detect whether workers on construction sites and factories are wearing their personal protective equipment (PPE).
 
@@ -142,19 +142,19 @@ The system analyzes footage from security cameras, detects workers without helme
 
 ---
 
-## 🚀 Features
+##  Features
 
-- 📷 **Image Analysis** — Upload a photo and analyze instantly
-- 🎥 **Video Analysis** — Frame-by-frame detection on video files
-- 🔴 **Live Monitoring Panel** — Real-time dashboard for safety officers
-- 📊 **Violation Reports** — Chart and CSV-based violation tracking
-- 📸 **Auto Screenshot** — Automatically saves violation frames
-- 🌐 **Turkish / English** language support
-- 🔗 **IP Camera Integration** — Connects to security cameras via RTSP protocol
+-  **Image Analysis** — Upload a photo and analyze instantly
+-  **Video Analysis** — Frame-by-frame detection on video files
+-  **Live Monitoring Panel** — Real-time dashboard for safety officers
+-  **Violation Reports** — Chart and CSV-based violation tracking
+-  **Auto Screenshot** — Automatically saves violation frames
+-  **Turkish / English** language support
+-  **IP Camera Integration** — Connects to security cameras via RTSP protocol
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Technology | Purpose |
 |---|---|
@@ -168,7 +168,7 @@ The system analyzes footage from security cameras, detects workers without helme
 
 ---
 
-## ⚙️ Installation
+##  Installation
 
 ```bash
 # Clone the repository
@@ -186,7 +186,7 @@ pip install -r requirements.txt
 
 ---
 
-## 🖥️ Usage
+##  Usage
 
 ### Web Interface (Streamlit)
 ```bash
@@ -207,14 +207,14 @@ python cli/main.py logs
 
 ---
 
-## 🔍 Detected Violations
+##  Detected Violations
 
-- ⛑️ **Helmet missing** — Detects workers without hard hats
-- 🦺 **Vest missing** — Detects workers without safety vests *(in development)*
+-  **Helmet missing** — Detects workers without hard hats
+-  **Vest missing** — Detects workers without safety vests *(in development)*
 
 ---
 
-## 📡 Real Camera Integration
+##  Real Camera Integration
 
 The system can integrate with existing IP security cameras via RTSP protocol:
 
@@ -226,12 +226,12 @@ No hardware changes required.
 
 ---
 
-## 👨‍💻 Developer
+##  Developer
 
 **Enes** — Mersin University, Informatics Systems and Technologies
 
 ---
 
-## 📄 License
+##  License
 
 MIT License
