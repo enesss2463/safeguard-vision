@@ -1,0 +1,3 @@
+# Arayüz CSS'i beyaz zemine göre yazıldı, koyu temada yazılar okunmuyor
+[theme]
+base = "light"
