@@ -232,7 +232,19 @@ st.markdown("<div class='orange-bar'></div>", unsafe_allow_html=True)
 def load_detector():
     return SafeGuardDetector()
 
-detector = load_detector()
+if mode != L["mode_report"]:  # raporlar API anahtarı gerektirmez
+    try:
+        detector = load_detector()
+    except RuntimeError as e:
+        st.error(str(e))
+        st.stop()
+
+def analyze(frame, frame_id=0):
+    try:
+        return detector.analyze_frame(frame, frame_id)
+    except RuntimeError as e:
+        st.error(str(e))
+        st.stop()
 
 os.makedirs("data/screenshots", exist_ok=True)
 
@@ -254,7 +266,7 @@ if mode == L["mode_image"]:
             st.image(image, caption=L["original"], use_container_width=True)
 
         with st.spinner(L["analyzing"]):
-            annotated, detections, violations = detector.analyze_frame(frame_bgr)
+            annotated, detections, violations = analyze(frame_bgr)
             annotated_rgb = cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB)
 
         with col2:
@@ -279,11 +291,9 @@ if mode == L["mode_image"]:
         if detections:
             st.subheader(L["detections"])
             for det in detections:
-                if "hata" in det["label"].lower():
-                    continue
                 label = det["label"]
                 conf = det["confidence"]
-                color = "#00A550" if label == "helmet" else "#E63946"
+                color = "#00A550" if label in ("helmet", "vest") else "#E63946"
                 col_a, col_b, col_c = st.columns([2, 5, 1])
                 with col_a:
                     st.markdown(f"<span style='color:{color};font-weight:600;'>{label}</span>", unsafe_allow_html=True)
@@ -322,7 +332,7 @@ elif mode == L["mode_video"]:
             if not ret:
                 break
 
-            annotated, _, violations = detector.analyze_frame(frame, frame_id)
+            annotated, _, violations = analyze(frame, frame_id)
             if violations:
                 violation_count += 1
                 if not first_violation_saved:
@@ -446,7 +456,7 @@ elif mode == L["mode_monitor"]:
                 if not ret:
                     break
 
-                annotated, detections, violations = detector.analyze_frame(frame, frame_id)
+                annotated, detections, violations = analyze(frame, frame_id)
                 annotated_rgb = cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB)
 
                 # Video göster

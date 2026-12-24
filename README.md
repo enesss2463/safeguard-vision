@@ -30,7 +30,8 @@ Sistem, güvenlik kameralarından gelen görüntüleri analiz ederek baretsiz ve
 | Teknoloji | Kullanım |
 |---|---|
 | Python 3.13 | Ana dil |
-| Roboflow API | PPE tespit modeli (%96.9 mAP) |
+| Roboflow API — [hard-hat-workers](https://universe.roboflow.com/joseph-nelson/hard-hat-workers) | Baret tespit modeli (%96.9 mAP) |
+| Roboflow API — [construction-safety](https://universe.roboflow.com/roboflow-100/construction-safety-gsnvb) (Roboflow 100, CC BY 4.0) | Yelek tespit modeli (%88.2 mAP) |
 | OpenCV | Görüntü işleme |
 | Streamlit | Web arayüzü |
 | Plotly | Grafikler |
@@ -54,6 +55,22 @@ venv\Scripts\activate  # Windows
 # Paketleri yükle
 pip install -r requirements.txt
 ```
+
+### Roboflow API anahtarı
+
+Baret ve yelek modelleri Roboflow üzerinde çalışır; her görüntü veya video karesi hesabınızdan iki istek harcar. Uygulama anahtarı `ROBOFLOW_API_KEY` ortam değişkeninden okur; değişken yoksa analiz başlamaz. Anahtarınızı [Roboflow](https://app.roboflow.com) hesabınızın API ayarlarından alıp uygulamayı başlatacağınız terminalde tanımlayın:
+
+```powershell
+# Windows (PowerShell)
+$env:ROBOFLOW_API_KEY = "anahtarınız"
+```
+
+```bash
+# Linux / Mac
+export ROBOFLOW_API_KEY="anahtarınız"
+```
+
+Bu tanım yalnızca açık olan terminalde geçerlidir. Uygulama `.env` dosyasını kendiliğinden okumaz. Anahtarı koda yazmayın ve repoya eklemeyin.
 
 ---
 
@@ -90,13 +107,15 @@ safeguard-vision/
 ├── data/
 │   ├── logs/              # İhlal kayıtları (CSV)
 │   └── screenshots/       # Otomatik kaydedilen ihlal görüntüleri
+├── tests/
+│   └── test_detector.py   # Tespit motoru testleri
 └── requirements.txt
 ```
 
 ##  Tespit Edilen İhlaller
 
 -  **Baret eksik** — Baretsiz kafa tespiti
--  **Yelek eksik** — Güvenlik yeleği tespiti *(geliştirme aşamasında)*
+-  **Yelek eksik** — Güvenlik yeleği olmayan çalışan tespiti
 
 ---
 
@@ -159,7 +178,8 @@ The system analyzes footage from security cameras, detects workers without helme
 | Technology | Purpose |
 |---|---|
 | Python 3.13 | Core language |
-| Roboflow API | PPE detection model (96.9% mAP) |
+| Roboflow API — [hard-hat-workers](https://universe.roboflow.com/joseph-nelson/hard-hat-workers) | Helmet detection model (96.9% mAP) |
+| Roboflow API — [construction-safety](https://universe.roboflow.com/roboflow-100/construction-safety-gsnvb) (Roboflow 100, CC BY 4.0) | Vest detection model (88.2% mAP) |
 | OpenCV | Image processing |
 | Streamlit | Web interface |
 | Plotly | Data visualization |
@@ -183,6 +203,22 @@ venv\Scripts\activate  # Windows
 # Install dependencies
 pip install -r requirements.txt
 ```
+
+### Roboflow API key
+
+The helmet and vest models run on Roboflow; each image or video frame uses two requests from your account. The app reads the key from the `ROBOFLOW_API_KEY` environment variable and will not start an analysis without it. Get your key from the API settings of your [Roboflow](https://app.roboflow.com) account and set it in the terminal you start the app from:
+
+```powershell
+# Windows (PowerShell)
+$env:ROBOFLOW_API_KEY = "your-key"
+```
+
+```bash
+# Linux / Mac
+export ROBOFLOW_API_KEY="your-key"
+```
+
+This lasts only for the open terminal. The app does not load `.env` files by itself. Do not put the key in the code or commit it.
 
 ---
 
@@ -210,7 +246,7 @@ python cli/main.py logs
 ##  Detected Violations
 
 -  **Helmet missing** — Detects workers without hard hats
--  **Vest missing** — Detects workers without safety vests *(in development)*
+-  **Vest missing** — Detects workers without safety vests
 
 ---
 

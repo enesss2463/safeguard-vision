@@ -14,6 +14,22 @@ app = typer.Typer(help="🦺 SafeGuard Vision - İş Güvenliği Tespit Sistemi"
 console = Console()
 
 
+def load_detector():
+    try:
+        return SafeGuardDetector()
+    except RuntimeError as e:
+        rprint(f"[red]Hata: {e}[/red]")
+        raise typer.Exit(1)
+
+
+def analyze(detector, frame, frame_id=0):
+    try:
+        return detector.analyze_frame(frame, frame_id)
+    except RuntimeError as e:
+        rprint(f"[red]Hata: {e}[/red]")
+        raise typer.Exit(1)
+
+
 @app.command()
 def image(
     path: str = typer.Argument(..., help="Görüntü dosyası yolu"),
@@ -25,10 +41,10 @@ def image(
         raise typer.Exit(1)
 
     console.print(f"[cyan]Analiz ediliyor:[/cyan] {path}")
-    detector = SafeGuardDetector()
+    detector = load_detector()
 
     frame = cv2.imread(path)
-    annotated, detections, violations = detector.analyze_frame(frame)
+    annotated, detections, violations = analyze(detector, frame)
 
     # Sonuç tablosu
     table = Table(title="Tespit Sonuçları")
@@ -67,7 +83,7 @@ def video(
         rprint(f"[red]Hata: Dosya bulunamadı → {path}[/red]")
         raise typer.Exit(1)
 
-    detector = SafeGuardDetector()
+    detector = load_detector()
     cap = cv2.VideoCapture(source)
 
     console.print("[cyan]Başlatılıyor... Çıkmak için 'q' tuşuna bas.[/cyan]")
@@ -78,7 +94,7 @@ def video(
         if not ret:
             break
 
-        annotated, _, violations = detector.analyze_frame(frame, frame_id)
+        annotated, _, violations = analyze(detector, frame, frame_id)
         cv2.imshow("SafeGuard Vision", annotated)
         frame_id += 1
 

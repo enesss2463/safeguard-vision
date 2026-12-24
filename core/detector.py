@@ -4,22 +4,35 @@ import os
 import requests
 import base64
 import numpy as np
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 
-ROBOFLOW_API_KEY = "q47a6yR35JohXYe5665d"
-ROBOFLOW_MODEL = "hard-hat-workers/13"
-ROBOFLOW_URL = f"https://detect.roboflow.com/{ROBOFLOW_MODEL}"
+ROBOFLOW_URL = "https://detect.roboflow.com"
+HELMET_MODEL = "hard-hat-workers/13"
+VEST_MODEL = "construction-safety-gsnvb/1"
+
+VIOLATIONS = {"head": "Baret eksik", "no-vest": "Yelek eksik"}
 
 
 class SafeGuardDetector:
     def __init__(self):
+        self.api_key = os.environ.get("ROBOFLOW_API_KEY", "").strip()
+        if not self.api_key:
+            raise RuntimeError(
+                "ROBOFLOW_API_KEY ortam değişkeni tanımlı değil. "
+                "Roboflow API anahtarınızı bu değişkene atayıp uygulamayı yeniden başlatın "
+                "(ayrıntılar README.md, Kurulum bölümünde)."
+            )
+
         self.log_path = os.path.join("data", "logs", "violations.csv")
         self._init_log()
 
         self.colors = {
             "helmet": (0, 200, 0),      # Yeşil - kask var
             "head": (0, 0, 255),         # Kırmızı - kask yok
+            "vest": (0, 200, 0),         # Yeşil - yelek var
+            "no-vest": (0, 0, 255),      # Kırmızı - yelek yok
             "person": (255, 165, 0),     # Turuncu - kişi
         }
 
@@ -44,51 +57,56 @@ class SafeGuardDetector:
         _, buffer = cv2.imencode(".jpg", frame)
         return base64.b64encode(buffer).decode("utf-8")
 
-    def _call_api(self, frame):
-        img_b64 = self._encode_image(frame)
-        response = requests.post(
-            ROBOFLOW_URL,
-            params={"api_key": ROBOFLOW_API_KEY, "confidence": 40, "overlap": 30},
-            data=img_b64,
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
-            timeout=10,
-        )
-        return response.json()
+    def _call_api(self, img_b64, model):
+        try:
+            response = requests.post(
+                f"{ROBOFLOW_URL}/{model}",
+                params={"api_key": self.api_key, "confidence": 40, "overlap": 30},
+                data=img_b64,
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+                timeout=10,
+            )
+        except requests.RequestException as e:
+            # İstisna metni API anahtarını içeren URL'yi taşır, bu yüzden gösterilmez
+            raise RuntimeError(
+                f"Roboflow'a ulaşılamadı ({type(e).__name__}). İnternet bağlantınızı kontrol edin."
+            ) from None
+        if not response.ok:
+            raise RuntimeError(
+                f"Roboflow isteği reddetti (HTTP {response.status_code}). "
+                "ROBOFLOW_API_KEY değerini ve hesap kotanızı kontrol edin."
+            )
+        return response.json()["predictions"]
 
     def analyze_frame(self, frame, frame_id: int = 0):
-        h, w = frame.shape[:2]
+        img_b64 = self._encode_image(frame)
+        with ThreadPoolExecutor() as pool:
+            helmet_preds, vest_preds = pool.map(
+                lambda model: self._call_api(img_b64, model), (HELMET_MODEL, VEST_MODEL)
+            )
+
+        # Yelek modelinin baret ve kişi sınıfları atlanır, onlar baret modelinden gelir
+        predictions = helmet_preds + [p for p in vest_preds if "vest" in p["class"].lower()]
+
         detections = []
+        for pred in predictions:
+            detections.append({
+                "label": pred["class"].lower(),
+                "confidence": pred["confidence"],
+                "bbox": (
+                    int(pred["x"] - pred["width"] / 2),
+                    int(pred["y"] - pred["height"] / 2),
+                    int(pred["x"] + pred["width"] / 2),
+                    int(pred["y"] + pred["height"] / 2),
+                ),
+            })
+
         violations = []
-
-        try:
-            result = self._call_api(frame)
-            predictions = result.get("predictions", [])
-
-            has_head_without_helmet = False
-
-            for pred in predictions:
-                label = pred["class"].lower()
-                conf = pred["confidence"]
-                x = int(pred["x"] - pred["width"] / 2)
-                y = int(pred["y"] - pred["height"] / 2)
-                x2 = int(pred["x"] + pred["width"] / 2)
-                y2 = int(pred["y"] + pred["height"] / 2)
-
-                detections.append({
-                    "label": label,
-                    "confidence": conf,
-                    "bbox": (x, y, x2, y2),
-                })
-
-                if label == "head":
-                    has_head_without_helmet = True
-
-        except Exception as e:
-            detections.append({"label": f"API Hatası: {e}", "confidence": 0, "bbox": (0,0,0,0)})
-
-        if has_head_without_helmet:
-            violations.append("Baret eksik")
-            self.log_violation("Baret eksik", 0.99, frame_id)
+        for label, violation in VIOLATIONS.items():
+            confidences = [d["confidence"] for d in detections if d["label"] == label]
+            if confidences:
+                violations.append(violation)
+                self.log_violation(violation, max(confidences), frame_id)
 
         annotated = self.draw_annotations(frame.copy(), detections, violations)
         return annotated, detections, violations
@@ -98,9 +116,6 @@ class SafeGuardDetector:
             x1, y1, x2, y2 = det["bbox"]
             label = det["label"]
             conf = det["confidence"]
-
-            if "hata" in label.lower():
-                continue
 
             color = self.colors.get(label, (200, 200, 200))
             cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
