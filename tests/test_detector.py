@@ -11,8 +11,8 @@ from core.detector import VEST_MODEL, SafeGuardDetector
 FRAME = np.zeros((100, 100, 3), np.uint8)
 
 
-def pred(label):
-    return {"class": label, "confidence": 0.9, "x": 50, "y": 50, "width": 20, "height": 20}
+def pred(label, confidence=0.9, x=50):
+    return {"class": label, "confidence": confidence, "x": x, "y": 50, "width": 20, "height": 20}
 
 
 class AnalyzeFrameTest(unittest.TestCase):
@@ -24,7 +24,7 @@ class AnalyzeFrameTest(unittest.TestCase):
     def analyze(self, helmet, vest):
         def post(url, **_):
             labels = vest if url.endswith(VEST_MODEL) else helmet
-            return Mock(ok=True, json=lambda: {"predictions": [pred(x) for x in labels]})
+            return Mock(ok=True, json=lambda: {"predictions": [x if isinstance(x, dict) else pred(x) for x in labels]})
         with patch("core.detector.requests.post", post):
             return self.detector.analyze_frame(FRAME)
 
@@ -35,6 +35,14 @@ class AnalyzeFrameTest(unittest.TestCase):
     def test_vest_model_adds_only_vest_classes(self):
         detections = self.analyze(["helmet"], ["vest", "helmet", "no-helmet", "person"])[1]
         self.assertEqual([d["label"] for d in detections], ["helmet", "vest"])
+
+    def test_same_person_keeps_only_the_more_confident_label(self):
+        self.assertEqual(self.analyze(["helmet"], [pred("vest", 0.94), pred("no-vest", 0.88, x=53)])[2], [])
+        self.assertEqual(self.analyze(["helmet"], [pred("vest", 0.88), pred("no-vest", 0.94, x=53)])[2], ["Yelek eksik"])
+        self.assertEqual(self.analyze([pred("helmet", 0.95), pred("head", 0.6)], ["vest"])[2], [])
+
+    def test_violation_next_to_a_safe_person_is_kept(self):
+        self.assertEqual(self.analyze(["helmet"], [pred("vest", 0.94), pred("no-vest", 0.5, x=65)])[2], ["Yelek eksik"])
 
     def test_api_failure_is_never_reported_as_safe(self):
         with patch("core.detector.requests.post", return_value=Mock(ok=False, status_code=401)):

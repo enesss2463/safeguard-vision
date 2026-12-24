@@ -13,6 +13,17 @@ HELMET_MODEL = "hard-hat-workers/13"
 VEST_MODEL = "construction-safety-gsnvb/1"
 
 VIOLATIONS = {"head": "Baret eksik", "no-vest": "Yelek eksik"}
+OPPOSITES = ({"helmet", "head"}, {"vest", "no-vest"})
+
+
+def _overlap(a, b):
+    """İki kutunun kesişim / birleşim oranı (0-1)."""
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0
+    area = sum((x2 - x1) * (y2 - y1) for x1, y1, x2, y2 in (a, b))
+    return w * h / (area - w * h)
 
 
 class SafeGuardDetector:
@@ -100,6 +111,18 @@ class SafeGuardDetector:
                     int(pred["y"] + pred["height"] / 2),
                 ),
             })
+
+        # Model aynı kişiye hem "vest" hem "no-vest" diyebiliyor: güveni yüksek olan kalır.
+        # shortcut: neredeyse üst üste duran iki farklı kişi de tek sayılır, sorun olursa kişi takibi eklenmeli
+        detections = [
+            d for d in detections
+            if not any(
+                {d["label"], o["label"]} in OPPOSITES
+                and o["confidence"] > d["confidence"]
+                and _overlap(d["bbox"], o["bbox"]) > 0.5
+                for o in detections
+            )
+        ]
 
         violations = []
         for label, violation in VIOLATIONS.items():
